@@ -1,0 +1,6 @@
+{
+  "name": "Kaizo Audio Visual Meter Mixer",
+  "description": "Professional Android audio mixer, 10-band EQ, multi-band crossover DSP, real-time LED/RTA/waveform meters, local audio player, and official YouTube IFrame player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
