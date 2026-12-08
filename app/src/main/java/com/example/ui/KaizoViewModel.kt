@@ -25,10 +25,12 @@ import com.example.model.YouTubeTrack
 import com.example.network.YouTubeRepository
 import com.example.youtube.YouTubeIFrameController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,31 +121,26 @@ class KaizoViewModel(application: Application) : AndroidViewModel(application) {
         }
     )
 
+    private var saveDspJob: Job? = null
+
     init {
         viewModelScope.launch {
-            prefsRepo.dspSettingsFlow.collectLatest { saved ->
-                _dspSettings.value = saved
-                localAudioEngine.updateDsp(saved)
+            val savedDsp = prefsRepo.dspSettingsFlow.first()
+            _dspSettings.value = savedDsp
+            localAudioEngine.updateDsp(savedDsp)
+
+            val savedApp = prefsRepo.appSettingsFlow.first()
+            _appSettings.value = savedApp
+            localAudioEngine.updatePeakHoldSeconds(savedApp.meterPeakHoldSeconds)
+
+            val savedYt = prefsRepo.youtubePlaylistFlow.first()
+            _youtubePlaylist.value = savedYt
+            if (_youtubeSearchQuery.value.isBlank()) {
+                _youtubeSearchResults.value = savedYt
             }
-        }
-        viewModelScope.launch {
-            prefsRepo.appSettingsFlow.collectLatest { saved ->
-                _appSettings.value = saved
-                localAudioEngine.updatePeakHoldSeconds(saved.meterPeakHoldSeconds)
-            }
-        }
-        viewModelScope.launch {
-            prefsRepo.youtubePlaylistFlow.collectLatest { saved ->
-                _youtubePlaylist.value = saved
-                if (_youtubeSearchQuery.value.isBlank()) {
-                    _youtubeSearchResults.value = saved
-                }
-            }
-        }
-        viewModelScope.launch {
-            prefsRepo.localPlaylistFlow.collectLatest { saved ->
-                _localPlaylist.value = saved
-            }
+
+            val savedLocal = prefsRepo.localPlaylistFlow.first()
+            _localPlaylist.value = savedLocal
         }
     }
 
@@ -157,7 +154,11 @@ class KaizoViewModel(application: Application) : AndroidViewModel(application) {
         val updated = transform(_dspSettings.value)
         _dspSettings.value = updated
         localAudioEngine.updateDsp(updated)
-        viewModelScope.launch { prefsRepo.saveDspSettings(updated) }
+        saveDspJob?.cancel()
+        saveDspJob = viewModelScope.launch {
+            delay(250)
+            prefsRepo.saveDspSettings(updated)
+        }
     }
 
     fun applyPreset(preset: DspPreset) {

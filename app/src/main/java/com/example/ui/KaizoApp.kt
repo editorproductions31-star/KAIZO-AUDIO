@@ -319,6 +319,7 @@ fun KaizoApp(viewModel: KaizoViewModel) {
                                 OfficialYouTubeIFrameWebView(
                                     controller = viewModel.youtubeController,
                                     initialVideoId = ytState.currentVideoId ?: "jfKfPfyJRdk",
+                                    isVisible = isInAppFullscreen || showFullYouTubeSlot || showMiniYouTubeDock,
                                     modifier = Modifier.fillMaxSize()
                                 )
                                 if (isInAppFullscreen) {

@@ -154,6 +154,7 @@ private class KaizoYouTubeJsBridge(private val controller: YouTubeIFrameControll
 fun OfficialYouTubeIFrameWebView(
     controller: YouTubeIFrameController,
     initialVideoId: String,
+    isVisible: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     var initialized by remember { mutableStateOf(false) }
@@ -270,6 +271,7 @@ fun OfficialYouTubeIFrameWebView(
                     }
                 }
                 controller.attachWebView(this)
+                visibility = if (isVisible) View.VISIBLE else View.GONE
                 if (!initialized) {
                     initialized = true
                     loadDataWithBaseURL("https://www.youtube.com", htmlContent, "text/html", "utf-8", null)
@@ -278,6 +280,10 @@ fun OfficialYouTubeIFrameWebView(
         },
         update = { wv ->
             controller.attachWebView(wv)
+            val targetVis = if (isVisible) View.VISIBLE else View.GONE
+            if (wv.visibility != targetVis) {
+                wv.visibility = targetVis
+            }
         }
     )
 }
